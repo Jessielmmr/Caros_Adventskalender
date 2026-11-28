@@ -1,0 +1,656 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Adventskalender</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Russo+One&family=Barlow:wght@500;600;800&family=Barlow+Condensed:ital,wght@1,700;1,800&display=swap">
+<style>
+:root{
+  --black:#0b0b0d; --carbon:#141418; --carbon-2:#1c1c22; --line:#2a2a32;
+  --red:#d9a441; --red-dark:#7d5d1d; --acid:#f0c75e; --violet:#5b606c;
+  --white:#f4f4f6; --muted:#8d8d99;
+  --display:"Russo One",system-ui,sans-serif;
+  --race:"Barlow Condensed",system-ui,sans-serif;
+  --body:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--black);color:var(--white)}
+body{
+  font-family:var(--body);font-size:16px;line-height:1.5;min-height:100vh;overflow-x:hidden;
+  background:
+    radial-gradient(1200px 500px at 85% -10%,rgba(217,164,65,.16),transparent 60%),
+    radial-gradient(900px 500px at -10% 110%,rgba(120,128,145,.14),transparent 60%),
+    repeating-linear-gradient(45deg,#111114 0 4px,#0c0c0f 4px 8px);
+  background-attachment:fixed;
+}
+body.auth-loading{overflow:hidden}
+.auth-screen{
+  position:fixed;inset:0;z-index:10000;
+  display:grid;place-items:center;padding:20px;
+  background:rgba(5,5,8,.96);backdrop-filter:blur(8px);
+}
+.auth-screen[hidden]{display:none}
+.auth-card{
+  width:min(380px,100%);padding:28px;border-radius:20px;
+  background:var(--carbon);box-shadow:0 0 0 1px var(--line),0 30px 80px rgba(0,0,0,.65);
+  text-align:center;
+}
+.auth-card h2{margin:0 0 8px;font-family:var(--display);font-weight:400;text-transform:uppercase}
+.auth-card p{margin:0 0 18px;color:var(--muted)}
+.auth-card form{display:grid;gap:10px}
+.auth-card input{
+  width:100%;font:inherit;font-size:20px;text-align:center;
+  padding:12px 14px;border:1px solid var(--line);border-radius:10px;
+  background:#0b0b0d;color:var(--white);
+}
+.auth-card input:focus{outline:3px solid var(--acid);outline-offset:2px}
+.auth-card button{
+  font:inherit;font-family:var(--race);font-weight:800;letter-spacing:.08em;text-transform:uppercase;
+  border:0;border-radius:10px;padding:12px 14px;background:var(--red);color:#0b0b0d;cursor:pointer;
+}
+.auth-error{min-height:24px;margin:8px 0 0!important;color:#ff9a9a!important}
+.wrap{max-width:1080px;margin:0 auto;padding:max(28px,env(safe-area-inset-top)) 18px 60px}
+
+/* ---------- Kopf ---------- */
+header{display:grid;grid-template-columns:1fr auto;gap:20px 36px;align-items:center}
+@media (max-width:720px){header{grid-template-columns:1fr}}
+.eyebrow{margin:0;font-family:var(--race);font-style:italic;font-weight:800;font-size:15px;letter-spacing:.2em;text-transform:uppercase;color:var(--acid)}
+h1{font-family:var(--display);font-weight:400;font-size:clamp(38px,6.6vw,74px);line-height:.95;margin:8px 0 12px;text-transform:uppercase;letter-spacing:.01em}
+h1 span{display:block;color:var(--red);font-style:italic}
+.lead{margin:0;color:var(--muted);max-width:46ch}
+.lead b{color:var(--white)}
+
+/* Drehzahlmesser */
+.tacho{width:230px;justify-self:end}
+@media (max-width:720px){.tacho{justify-self:start;width:200px}}
+.tacho svg{width:100%;height:auto;display:block}
+.tacho .label{font-family:var(--race);font-style:italic;font-weight:700;fill:var(--muted);font-size:13px}
+.tacho .big{font-family:var(--display);fill:var(--white);font-size:34px}
+.tacho .small{font-family:var(--race);font-style:italic;font-weight:700;fill:var(--acid);font-size:13px;letter-spacing:.12em}
+#needle{transition:transform 1.2s cubic-bezier(.2,1.4,.4,1);transform-origin:120px 120px}
+
+/* Strecke mit Motorrad */
+.track{position:relative;height:150px;margin:26px 0 8px;overflow:hidden;border-bottom:3px solid var(--line)}
+.track::after{content:"";position:absolute;left:0;right:0;bottom:10px;height:4px;
+  background:repeating-linear-gradient(90deg,var(--white) 0 40px,transparent 40px 80px);opacity:.25;animation:road 0.6s linear infinite}
+@keyframes road{to{background-position:-80px 0}}
+.bike{position:absolute;bottom:4px;left:0;width:300px;animation:ride 9s ease-in-out infinite}
+@keyframes ride{0%{transform:translateX(-320px)}45%,55%{transform:translateX(calc(50vw - 150px))}100%{transform:translateX(calc(100vw + 40px))}}
+@media (min-width:1080px){@keyframes ride{0%{transform:translateX(-320px)}45%,55%{transform:translateX(390px)}100%{transform:translateX(1120px)}}}
+.bike .wheel{animation:spin .35s linear infinite;transform-box:fill-box;transform-origin:center}
+@keyframes spin{to{transform:rotate(360deg)}}
+.speedlines line{stroke:var(--white);stroke-width:2;stroke-linecap:round;opacity:.35}
+@media (prefers-reduced-motion:reduce){.bike,.bike .wheel,.track::after{animation:none}.bike{transform:translateX(30px)}}
+
+.status{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 20px;margin:14px 0 22px;font-family:var(--race);font-style:italic;font-weight:700;font-size:18px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.status b{color:var(--acid);font-weight:800}
+
+/* ---------- Rennstrecke ---------- */
+.circuit{position:relative;width:100%;margin:6px auto 0}
+.circuit>svg{position:absolute;inset:0;width:100%;height:100%;display:block;overflow:visible}
+.circuit .grass{fill:none}
+.st{position:absolute;width:var(--sz);height:var(--sz);transform:translate(-50%,-50%);border:0;padding:0;border-radius:50%;cursor:pointer;font:inherit;color:inherit;
+  display:grid;place-items:center;background:#2a2c33;box-shadow:0 0 0 3px #0b0b0d,0 0 0 5px #4a4e57,0 6px 14px rgba(0,0,0,.6);transition:transform .15s ease;z-index:2;overflow:visible}
+.st:hover{transform:translate(-50%,-50%) scale(1.1)}
+.st:focus-visible{outline:3px solid var(--acid);outline-offset:6px}
+.st .n{position:relative;z-index:2;font-family:var(--race);font-style:italic;font-weight:800;font-size:calc(var(--sz)*.5);line-height:1;color:#7d818c}
+.st .lk{position:absolute;right:-4px;top:-4px;width:calc(var(--sz)*.42);height:calc(var(--sz)*.42);border-radius:50%;background:#0b0b0d;display:grid;place-items:center;z-index:3}
+.st .lk svg{width:62%;height:62%}
+.st.ready{background:var(--red);box-shadow:0 0 0 3px #0b0b0d,0 0 0 5px var(--acid),0 0 22px 6px rgba(240,199,94,.55);animation:beat 1.4s ease-in-out infinite}
+.st.ready .n{color:#0b0b0d}
+@keyframes beat{50%{transform:translate(-50%,-50%) scale(1.14)}}
+.st.opened{background:var(--white);box-shadow:0 0 0 3px #0b0b0d,0 0 0 5px var(--red),0 6px 14px rgba(0,0,0,.6)}
+.st.opened .n{color:#0b0b0d}
+.st .thumb{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;object-fit:cover;z-index:1}
+.st.opened.has-thumb .n{position:absolute;bottom:-8px;right:-8px;font-size:calc(var(--sz)*.3);background:var(--red);color:#0b0b0d;border-radius:8px;padding:2px 5px;box-shadow:0 0 0 2px #0b0b0d}
+.st.locked{cursor:not-allowed}
+.st.shake{animation:shake .4s}
+@keyframes shake{20%,60%{margin-left:-6px}40%,80%{margin-left:6px}}
+.rider{position:absolute;width:calc(var(--sz)*2.7);transform:translate(-50%,-100%);z-index:4;pointer-events:none;filter:drop-shadow(0 4px 6px rgba(0,0,0,.7))}
+.rider svg{width:100%;height:auto;display:block}
+.rider.flip svg{transform:scaleX(-1)}
+.trk-label{font-family:"Barlow Condensed",sans-serif;font-style:italic;font-weight:800;letter-spacing:.14em;fill:var(--muted)}
+@media (prefers-reduced-motion:reduce){.st.ready{animation:none}}
+
+/* ---------- Overlay ---------- */
+dialog{border:0;padding:0;background:transparent;color:inherit;max-width:min(920px,94vw);width:100%}
+dialog::backdrop{background:rgba(5,5,8,.86);backdrop-filter:blur(4px)}
+.card{position:relative;background:var(--carbon);border-radius:20px;overflow:hidden;box-shadow:0 0 0 1px var(--line),0 30px 80px rgba(0,0,0,.6)}
+.card-head{display:flex;align-items:center;gap:14px;padding:16px 18px;background:linear-gradient(115deg,var(--red) 0 60%,var(--red-dark) 60% 64%,var(--carbon) 64%)}
+.card-head .badge{font-family:var(--race);font-style:italic;font-weight:800;font-size:30px;line-height:1;background:var(--white);color:var(--black);border-radius:12px;padding:6px 12px}
+.card-head h2{margin:0;font-family:var(--display);font-weight:400;font-size:clamp(18px,3vw,26px);text-transform:uppercase}
+.close{margin-left:auto;width:42px;height:42px;border-radius:50%;border:0;background:rgba(0,0,0,.45);color:var(--white);font-size:22px;cursor:pointer}
+.close:focus-visible{outline:3px solid var(--acid)}
+.media{position:relative;background:#000;display:grid;place-items:center;min-height:200px}
+.gal{position:absolute;top:50%;transform:translateY(-50%);width:46px;height:46px;border-radius:50%;border:0;background:rgba(11,11,13,.7);color:var(--white);font-size:30px;line-height:1;cursor:pointer;box-shadow:0 0 0 1px rgba(255,255,255,.25)}
+.gal:disabled{opacity:0;pointer-events:none}
+.gal-prev{left:10px}.gal-next{right:10px}
+.gal:focus-visible{outline:3px solid var(--acid)}
+.gal-count{position:absolute;bottom:10px;left:0;right:0;display:flex;justify-content:center;gap:7px;pointer-events:none}
+.gal-count i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.4)}
+.gal-count i.on{background:var(--red)}
+.media img,.media video{display:block;max-width:100%;max-height:66vh;width:auto;height:auto}
+.media .missing{padding:50px 24px;text-align:center;color:var(--muted)}
+.media .missing code{color:var(--acid)}
+.caption{margin:0;padding:18px 20px 22px;font-size:19px;font-weight:600}
+.game{padding:16px 18px 22px}
+.game-title{margin:0 0 6px;text-align:center;font-family:var(--display);font-size:clamp(20px,3.4vw,28px);text-transform:uppercase}
+.nav{display:flex;justify-content:space-between;gap:10px;padding:0 20px 20px}
+.nav button{font:inherit;font-family:var(--race);font-style:italic;font-weight:800;letter-spacing:.08em;text-transform:uppercase;border:0;border-radius:10px;padding:9px 14px;background:var(--carbon-2);color:var(--white);box-shadow:inset 0 0 0 1px var(--line);cursor:pointer}
+.nav button:disabled{opacity:.3;cursor:default}
+@media (max-width:480px){.nav{padding:0 12px 14px;gap:6px}.nav button{padding:8px 10px;font-size:13px;letter-spacing:.03em}}
+
+/* Hinweis unten */
+.toast{position:fixed;left:50%;bottom:max(24px,env(safe-area-inset-bottom));transform:translate(-50%,140%);background:var(--white);color:var(--black);font-weight:800;padding:12px 18px;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.5);transition:transform .3s ease;z-index:10;max-width:90vw;text-align:center}
+.toast.show{transform:translate(-50%,0)}
+.test-banner{background:var(--acid);color:var(--black);text-align:center;font-weight:800;padding:6px;font-size:14px}
+.testbar{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:center;padding:8px 12px;background:var(--red);color:#0b0b0d;font-weight:600;font-size:14px}
+.testbar .skip{display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+.testbar .skip input{width:18px;height:18px;accent-color:#0b0b0d}
+.testbar select,.testbar button{font:inherit;font-size:14px;border:0;border-radius:8px;padding:5px 10px;background:#0b0b0d;color:var(--white);cursor:pointer}
+footer{margin-top:40px;text-align:center;color:var(--muted);font-size:14px}
+</style>
+</head>
+<body class="auth-loading">
+<div class="auth-screen" id="authScreen" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+  <div class="auth-card">
+    <h2 id="authTitle">Passwort erforderlich</h2>
+    <p>Bitte gib das Passwort ein.</p>
+    <form id="authForm">
+      <input id="authPassword" type="password" autocomplete="off" aria-label="Passwort" required>
+      <button type="submit">Öffnen</button>
+    </form>
+    <p class="auth-error" id="authError" role="alert"></p>
+  </div>
+</div>
+<div id="testBanner" class="test-banner" hidden>Vorschau-Modus: alle Stationen sind offen (nur für dich zum Testen)</div>
+<div class="wrap">
+  <header>
+    <div>
+      <p class="eyebrow" id="eyebrow">Adventskalender</p>
+      <h1 id="fuer">Für dich</h1>
+    </div>
+    <div class="tacho" aria-hidden="true">
+      <svg viewBox="0 0 240 232">
+        <defs>
+          <linearGradient id="arcG" x1="0" x2="1">
+            <stop offset="0" stop-color="#8a909c"/><stop offset=".7" stop-color="#c9ccd3"/><stop offset=".78" stop-color="#d9a441"/><stop offset="1" stop-color="#d9a441"/>
+          </linearGradient>
+        </defs>
+        <circle cx="120" cy="120" r="108" fill="#121216" stroke="#2a2a32" stroke-width="3"/>
+        <path id="arc" d="" fill="none" stroke="url(#arcG)" stroke-width="7" stroke-linecap="round"/>
+        <g id="ticks"></g>
+        <g id="needle"><path d="M117 120 L120 34 L123 120 Z" fill="#d9a441"/><circle cx="120" cy="120" r="9" fill="#f4f4f6"/></g>
+        <text class="big" x="120" y="165" text-anchor="middle" id="tachoNum">0</text>
+        <text class="small" x="120" y="182" text-anchor="middle">VON 24 OFFEN</text>
+      </svg>
+    </div>
+  </header>
+
+  <div class="track" aria-hidden="true">
+    <svg class="bike" viewBox="0 0 600 270">
+      <defs>
+        <linearGradient id="fair" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#5a5f69"/><stop offset=".45" stop-color="#1b1d22"/><stop offset="1" stop-color="#08090b"/>
+        </linearGradient>
+      </defs>
+      <g class="speedlines"><line x1="0" y1="110" x2="50" y2="110"/><line x1="10" y1="140" x2="70" y2="140"/><line x1="0" y1="170" x2="40" y2="170"/></g>
+      <!-- Schwinge und Gabel -->
+      <path d="M285 175 L150 205" stroke="#3a3a44" stroke-width="12" stroke-linecap="round"/>
+      <path d="M440 105 L475 205" stroke="#d9a441" stroke-width="9" stroke-linecap="round"/>
+      <!-- Räder -->
+      <g class="wheel"><circle cx="150" cy="205" r="58" fill="#111" stroke="#2c2c33" stroke-width="12"/><circle cx="150" cy="205" r="40" fill="none" stroke="#d9a441" stroke-width="2"/>
+        <path d="M150 165 V245 M110 205 H190 M122 177 L178 233 M178 177 L122 233" stroke="#555" stroke-width="5"/><circle cx="150" cy="205" r="9" fill="#888"/></g>
+      <g class="wheel"><circle cx="475" cy="205" r="58" fill="#111" stroke="#2c2c33" stroke-width="12"/><circle cx="475" cy="205" r="40" fill="none" stroke="#d9a441" stroke-width="2"/>
+        <path d="M475 165 V245 M435 205 H515 M447 177 L503 233 M503 177 L447 233" stroke="#555" stroke-width="5"/><circle cx="475" cy="205" r="9" fill="#888"/></g>
+      <!-- Auspuff -->
+      <path d="M300 190 L360 196 L372 186 L300 178 Z" fill="#555"/>
+      <!-- Verkleidung -->
+      <path d="M60 92 L120 98 L215 118 L262 104 L330 96 L392 70 L438 74 L510 108 L575 146 L548 160 L488 158 L455 186 L338 198 L268 182 L215 152 L130 132 Z" fill="url(#fair)" stroke="#6b707b" stroke-width="2" stroke-linejoin="round"/>
+      <!-- Tank & Sitz -->
+      <path d="M215 118 L262 104 L330 96 L350 112 L262 124 Z" fill="#1a1a1f"/>
+      <path d="M60 92 L120 98 L130 112 L70 104 Z" fill="#1a1a1f"/>
+      <!-- Windschild -->
+      <path d="M392 70 L438 74 L470 92 L404 92 Z" fill="#2b2f37" stroke="#6b707b" stroke-width="1.5"/>
+      <!-- Scheinwerfer -->
+      <path d="M520 128 L566 146 L540 148 Z" fill="#f4f4f6"/>
+      <!-- Dekor-Streifen -->
+      <path d="M250 150 L470 120 L476 130 L262 162 Z" fill="#33363e"/>
+      <path d="M268 166 L460 140 L463 147 L276 174 Z" fill="#d9a441"/>
+      <!-- Startnummer -->
+      <ellipse cx="420" cy="140" rx="30" ry="22" fill="#f4f4f6"/>
+      <text x="420" y="152" text-anchor="middle" font-family="Barlow Condensed, sans-serif" font-style="italic" font-weight="800" font-size="32" fill="#0b0b0d">24</text>
+    </svg>
+  </div>
+
+  <div class="status">
+    <span id="countdown">Noch … Tage bis Heiligabend</span>
+    <span id="nextInfo"></span>
+  </div>
+
+  <main class="circuit" id="circuit" aria-label="Rennstrecke mit 24 Stationen"></main>
+
+</div>
+
+<dialog id="dlg" aria-labelledby="dlgTitle">
+  <div class="card">
+    <div class="card-head">
+      <span class="badge" id="dlgBadge">1</span>
+      <h2 id="dlgTitle">Türchen 1</h2>
+      <button class="close" id="closeBtn" aria-label="Schließen">✕</button>
+    </div>
+    <section id="gameView" class="game" hidden>
+      <p class="game-title" id="gameTitle">Spiel</p>
+      <div id="gameArea"></div>
+    </section>
+    <section id="rewardView">
+      <div class="media" id="dlgMedia"></div>
+      <p class="caption" id="dlgText"></p>
+      <div class="nav">
+        <button id="prevBtn">‹ Zurück</button>
+        <button id="replayBtn">Nochmal spielen</button>
+        <button id="nextBtn">Weiter ›</button>
+      </div>
+    </section>
+  </div>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="tage.js"></script>
+<script src="spiele.js"></script>
+<script>
+(function(){
+  const screen = document.getElementById("authScreen");
+  const form = document.getElementById("authForm");
+  const input = document.getElementById("authPassword");
+  const error = document.getElementById("authError");
+
+  function unlock(){
+    screen.hidden = true;
+    screen.style.display = "none";
+    document.body.classList.remove("auth-loading");
+  }
+
+  try {
+    if (sessionStorage.getItem("adventskalender-auth") === "1402Caro") unlock();
+  } catch(e){}
+
+  form.addEventListener("submit", function(event){
+    event.preventDefault();
+    if (input.value === "1402Caro"){
+      try { sessionStorage.setItem("adventskalender-auth", "1402Caro"); } catch(e){}
+      unlock();
+      input.value = "";
+    } else {
+      error.textContent = "Falsches Passwort.";
+      input.select();
+    }
+  });
+})();
+</script>
+<script>
+(function(){
+  const CFG = window.KALENDER || {fuer:"Für dich", jahr:new Date().getFullYear(), tage:[]};
+  const JAHR = CFG.jahr;
+  const params = new URLSearchParams(location.search);
+  let TEST = params.has("vorschau");
+  // ?datum=2026-12-07 simuliert ein Datum (zum Testen)
+  const FAKE = params.get("datum");
+  let now = FAKE ? new Date(FAKE + "T12:00:00") : new Date();
+
+  const VIDEO = /\.(mp4|webm|mov|m4v)$/i;
+  const KEY = "rs-adventskalender-" + JAHR;
+
+  document.getElementById("fuer").textContent = CFG.fuer || "Für dich";
+  document.getElementById("eyebrow").textContent = "Adventskalender " + JAHR;
+  if (TEST) document.getElementById("testBanner").hidden = false;
+
+  function load(){ try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch(e){ return []; } }
+  function save(list){ try { localStorage.setItem(KEY, JSON.stringify(list)); } catch(e){} }
+  let opened = new Set(load());
+
+  const dayInfo = d => (CFG.tage || []).find(t => t.tag === d) || {tag:d, datei:"", text:""};
+  const unlockDate = d => new Date(JAHR, 11, d, 0, 0, 0);
+  const isUnlocked = d => TEST || now >= unlockDate(d);
+
+  const box = document.getElementById("circuit");
+  const NS = "http://www.w3.org/2000/svg";
+  const lockSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="#8d8d99" stroke-width="2.6" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+
+  // Mini-Motorrad aus dem Kopfbereich klonen (ohne Speedlines/Animation)
+  const bikeSrc = document.querySelector(".track .bike").cloneNode(true);
+  bikeSrc.removeAttribute("class");
+  bikeSrc.querySelectorAll(".speedlines").forEach(n => n.remove());
+  bikeSrc.querySelectorAll(".wheel").forEach(n => n.removeAttribute("class"));
+  bikeSrc.querySelectorAll("[id]").forEach(n => n.id = n.id + "-mini");
+  bikeSrc.innerHTML = bikeSrc.innerHTML.replace(/url\(#fair\)/g, "url(#fair-mini)");
+
+  // Streckenlayouts: breit = geschlossener Rundkurs, schmal (Handy) = Serpentine von unten nach oben
+  function wideLayout(){
+    return { w:1000, h:640, closed:true, sz:50,
+      d:"M150 560 L700 560 C860 560 900 470 820 410 L640 330 C560 295 600 210 690 220 L830 240 C930 250 950 120 860 90 L330 70 C230 65 200 150 280 190 L420 260 C490 295 470 380 380 380 L220 370 C110 365 70 450 90 510 C100 545 120 560 150 560 Z" };
+  }
+  function narrowLayout(){
+    const rows = 7, gap = 170, W = 400, h = 90 + gap * rows + 70;
+    let y = h - 70, d = `M60 ${y} L300 ${y}`, right = true;
+    for (let r = 0; r < rows; r++) {
+      const y2 = y - gap;
+      d += right ? ` C390 ${y} 390 ${y2} 300 ${y2} L100 ${y2}` : ` C10 ${y} 10 ${y2} 100 ${y2} L300 ${y2}`;
+      right = !right; y = y2;
+    }
+    d += right ? ` L340 ${y}` : ` L60 ${y}`;
+    return { w:W, h, closed:false, sz:46, d };
+  }
+
+  let L = null, lens = [], pathEl = null, rider = null, riderLen = 0;
+
+  function pointAt(len){
+    const p = pathEl.getPointAtLength(Math.max(0, Math.min(L.len, len)));
+    const q = pathEl.getPointAtLength(Math.max(0, Math.min(L.len, len + 2)));
+    return { x:p.x, y:p.y, dx:q.x - p.x, dy:q.y - p.y };
+  }
+  function pct(p){ return { left:(p.x / L.w * 100) + "%", top:(p.y / L.h * 100) + "%" }; }
+
+  function checker(len, label, side){
+    const p = pointAt(len), ang = Math.atan2(p.dy, p.dx) * 180 / Math.PI;
+    let g = `<g transform="translate(${p.x} ${p.y}) rotate(${ang})">`;
+    for (let i = 0; i < 6; i++) for (let j = 0; j < 2; j++)
+      g += `<rect x="${-7 + j * 7}" y="${-21 + i * 7}" width="7" height="7" fill="${(i + j) % 2 ? '#0b0b0d' : '#f4f4f6'}"/>`;
+    g += `</g>`;
+    const nx = -p.dy, ny = p.dx, n = Math.hypot(nx, ny) || 1;
+    const tx = p.x + nx / n * 46 * side, ty = p.y + ny / n * 46 * side + 5;
+    g += `<text class="trk-label" x="${tx}" y="${ty}" text-anchor="middle" font-size="${L.closed ? 18 : 17}">${label}</text>`;
+    return g;
+  }
+
+  function buildTrack(){
+    const lay = box.clientWidth < 640 ? narrowLayout() : wideLayout();
+    L = lay;
+    box.style.aspectRatio = lay.w + " / " + lay.h;
+    box.style.maxWidth = lay.closed ? "1000px" : "460px";
+    box.style.containerType = "inline-size";
+    box.style.setProperty("--sz", (lay.sz / lay.w * 100) + "cqw");
+    box.innerHTML = `<svg viewBox="0 0 ${lay.w} ${lay.h}" aria-hidden="true">
+      <path d="${lay.d}" fill="none" stroke="#15161a" stroke-width="96" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="${lay.d}" fill="none" stroke="#e9e9ee" stroke-width="54" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="${lay.d}" fill="none" stroke="#d9a441" stroke-width="54" stroke-dasharray="12 12" stroke-linejoin="round"/>
+      <path id="trk" d="${lay.d}" fill="none" stroke="#24262c" stroke-width="44" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="${lay.d}" fill="none" stroke="#5b606c" stroke-width="2" stroke-dasharray="14 16"/>
+      <g id="deco"></g>
+    </svg>`;
+    pathEl = box.querySelector("#trk");
+    L.len = pathEl.getTotalLength();
+    const a = L.closed ? 0.045 : 0.04, span = L.closed ? 0.91 : 0.92;
+    lens = [0];
+    for (let d = 1; d <= 24; d++) lens[d] = L.len * (a + span * (d - 1) / 23);
+    box.querySelector("#deco").innerHTML = L.closed
+      ? checker(0, "START · ZIEL", 1)
+      : checker(4, "START", 1) + checker(L.len - 4, "ZIEL", 1);
+    rider = document.createElement("div");
+    rider.className = "rider";
+    rider.appendChild(bikeSrc.cloneNode(true));
+    box.appendChild(rider);
+  }
+
+  function lastOpened(){ const l = openedSorted(); return l.length ? l[l.length - 1] : 0; }
+  function placeRider(len){
+    riderLen = len;
+    const p = pointAt(len), o = pct(p);
+    rider.style.left = o.left; rider.style.top = `calc(${o.top} - var(--sz) * .25)`;
+    rider.classList.toggle("flip", p.dx < -0.3);
+  }
+  function driveTo(len, done){
+    const from = riderLen, t0 = performance.now(), dur = Math.min(1600, 500 + Math.abs(len - from) * 1.2);
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) { placeRider(len); return done(); }
+    (function step(t){
+      const k = Math.min(1, (t - t0) / dur), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+      placeRider(from + (len - from) * e);
+      if (k < 1) requestAnimationFrame(step); else done();
+    })(t0);
+  }
+
+  function render(){
+    if (!L || (box.clientWidth < 640) !== !L.closed) buildTrack();
+    box.querySelectorAll(".st").forEach(n => n.remove());
+    for (let d = 1; d <= 24; d++) {
+      const info = dayInfo(d), unlocked = isUnlocked(d), isOpen = opened.has(d) && unlocked;
+      const b = document.createElement("button");
+      b.className = "st " + (!unlocked ? "locked" : isOpen ? "opened" : "ready");
+      b.dataset.day = d;
+      const o = pct(pointAt(lens[d]));
+      b.style.left = o.left; b.style.top = o.top;
+      b.setAttribute("aria-label", "Station " + d + (unlocked ? (isOpen ? ", geöffnet" : ", bereit zum Öffnen") : ", öffnet am " + d + ". Dezember"));
+      b.innerHTML = '<span class="n">' + d + '</span>' + (unlocked ? "" : '<span class="lk">' + lockSvg + '</span>');
+      if (isOpen) addThumb(b, info);
+      b.addEventListener("click", () => onStation(b, d));
+      box.appendChild(b);
+    }
+    const lo = lastOpened();
+    placeRider(lo ? lens[lo] : (L.closed ? 0 : 4));
+    updateTacho();
+  }
+
+  function addThumb(b, info){
+    const first = filesOf(info).find(f => !VIDEO.test(f));
+    if (!first) return; // nur Videos: Nummer bleibt sichtbar
+    const img = document.createElement("img");
+    img.className = "thumb"; img.alt = ""; img.loading = "lazy"; img.src = first;
+    img.onload = () => b.classList.add("has-thumb");
+    img.onerror = () => img.remove();
+    b.prepend(img);
+  }
+
+  let toastT;
+  function toast(msg){
+    const t = document.getElementById("toast");
+    t.textContent = msg; t.classList.add("show");
+    clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("show"), 2600);
+  }
+
+  let busy = false;
+  function onStation(b, d){
+    if (busy) return;
+    if (!isUnlocked(d)) {
+      b.classList.remove("shake"); void b.offsetWidth; b.classList.add("shake");
+      toast("Station " + d + " öffnet am " + d + ". Dezember.");
+      return;
+    }
+    if (!opened.has(d)) openGame(d);
+    else show(d);
+  }
+  let rT; addEventListener("resize", () => { clearTimeout(rT); rT = setTimeout(render, 150); });
+
+  // ---------- Overlay ----------
+  const dlg = document.getElementById("dlg");
+  const media = document.getElementById("dlgMedia");
+  let current = 0;
+
+  function openedSorted(){ return [...opened].filter(isUnlocked).sort((a,b) => a-b); }
+
+  function filesOf(info){
+    const f = info.dateien || (info.datei ? [info.datei] : []);
+    return Array.isArray(f) ? f : [f];
+  }
+  let gal = [], gi = 0;
+
+  function show(d){
+    current = d;
+    stopGame(); gameView.hidden = true; rewardView.hidden = false;
+    const info = dayInfo(d);
+    document.getElementById("dlgBadge").textContent = d;
+    document.getElementById("dlgTitle").textContent = d + ". Dezember";
+    const cap = document.getElementById("dlgText");
+    cap.textContent = info.text || ""; cap.hidden = !info.text;
+    gal = filesOf(info); gi = 0;
+    showItem();
+    const list = openedSorted(), idx = list.indexOf(d);
+    document.getElementById("prevBtn").disabled = idx <= 0;
+    document.getElementById("nextBtn").disabled = idx < 0 || idx >= list.length - 1;
+    if (!dlg.open) dlg.showModal();
+  }
+
+  function showItem(){
+    media.querySelectorAll("video").forEach(v => v.pause());
+    media.innerHTML = "";
+    const file = gal[gi];
+    const missing = () => {
+      media.querySelectorAll(".missing,img,video").forEach(n => n.remove());
+      const m = document.createElement("div"); m.className = "missing";
+      m.innerHTML = 'Hier fehlt noch die Datei <code></code><br>Leg sie in den Ordner <code>bilder</code> und prüf den Namen in <code>tage.js</code>.';
+      m.querySelector("code").textContent = file || "(keine angegeben)";
+      media.prepend(m);
+    };
+    if (!file) { const m = document.createElement("div"); m.className = "missing"; m.textContent = "Hier kommt bald noch etwas hin."; media.appendChild(m); }
+    else if (VIDEO.test(file)) {
+      const v = document.createElement("video");
+      v.controls = true; v.playsInline = true; v.autoplay = true; v.src = file;
+      v.onerror = missing;
+      media.appendChild(v);
+    } else {
+      const img = document.createElement("img");
+      img.alt = "Erinnerung für den " + current + ". Dezember"; img.src = file;
+      img.onerror = missing;
+      media.appendChild(img);
+    }
+    if (gal.length > 1) {
+      const mk = (cls, label, txt, dir) => {
+        const b = document.createElement("button");
+        b.className = "gal " + cls; b.type = "button"; b.setAttribute("aria-label", label); b.textContent = txt;
+        b.disabled = dir < 0 ? gi === 0 : gi === gal.length - 1;
+        b.addEventListener("click", e => { e.stopPropagation(); gi += dir; showItem(); });
+        media.appendChild(b);
+      };
+      mk("gal-prev", "Vorheriges Bild", "‹", -1);
+      mk("gal-next", "Nächstes Bild", "›", 1);
+      const c = document.createElement("div"); c.className = "gal-count";
+      c.innerHTML = gal.map((_, i) => `<i class="${i === gi ? "on" : ""}"></i>`).join("");
+      media.appendChild(c);
+    }
+  }
+  // Wischen auf dem Handy
+  let sx = null;
+  media.addEventListener("touchstart", e => { sx = e.touches[0].clientX; }, {passive:true});
+  media.addEventListener("touchend", e => {
+    if (sx === null || gal.length < 2) return;
+    const dx = e.changedTouches[0].clientX - sx; sx = null;
+    if (Math.abs(dx) < 50) return;
+    const n = gi + (dx < 0 ? 1 : -1);
+    if (n >= 0 && n < gal.length) { gi = n; showItem(); }
+  });
+  document.addEventListener("keydown", e => {
+    if (!dlg.open || gal.length < 2) return;
+    if (e.key === "ArrowRight" && gi < gal.length - 1) { gi++; showItem(); }
+    if (e.key === "ArrowLeft" && gi > 0) { gi--; showItem(); }
+  });
+  function closeDlg(){ stopGame(); media.querySelectorAll("video").forEach(v => v.pause()); media.innerHTML = ""; if (dlg.open) dlg.close(); }
+
+  // ---------- Spiel vor der Station ----------
+  const gameView = document.getElementById("gameView"), rewardView = document.getElementById("rewardView"), gameArea = document.getElementById("gameArea");
+  let gameCleanup = null;
+  function stopGame(){ if (typeof gameCleanup === "function") gameCleanup(); gameCleanup = null; gameArea.innerHTML = ""; }
+  function openGame(d){
+    current = d;
+    const plan = (window.SPIELPLAN || {})[d];
+    const spiel = plan && window.SPIELE && window.SPIELE[plan.typ];
+    const skip = document.getElementById("skipGames");
+    if (!spiel || (skip && skip.checked)) return gameWon(d); // kein Spiel hinterlegt oder im Testmodus übersprungen: direkt öffnen
+    stopGame();
+    media.querySelectorAll("video").forEach(v => v.pause()); media.innerHTML = "";
+    document.getElementById("dlgBadge").textContent = d;
+    document.getElementById("dlgTitle").textContent = d + ". Dezember";
+    document.getElementById("gameTitle").textContent = plan.titel || "Spiel";
+    gameView.hidden = false; rewardView.hidden = true;
+    if (!dlg.open) dlg.showModal();
+    let won = false;
+    gameCleanup = spiel(gameArea, plan, () => { if (won) return; won = true; gameWon(d); });
+  }
+  function gameWon(d){
+    stopGame();
+    const first = !opened.has(d);
+    if (first) { opened.add(d); save([...opened]); }
+    show(d);
+    if (first) { busy = true; driveTo(lens[lastOpened()], () => { busy = false; render(); }); }
+  }
+  document.getElementById("replayBtn").addEventListener("click", () => openGame(current));
+  document.getElementById("closeBtn").addEventListener("click", closeDlg);
+  dlg.addEventListener("click", e => { if (e.target === dlg) closeDlg(); });
+  dlg.addEventListener("cancel", e => { e.preventDefault(); closeDlg(); });
+  document.getElementById("prevBtn").addEventListener("click", () => { const l = openedSorted(); const i = l.indexOf(current); if (i > 0) show(l[i-1]); });
+  document.getElementById("nextBtn").addEventListener("click", () => { const l = openedSorted(); const i = l.indexOf(current); if (i < l.length-1) show(l[i+1]); });
+
+  // ---------- Drehzahlmesser ----------
+  const CX = 120, CY = 120, R = 92, A0 = -130, A1 = 130;
+  const pt = (a, r) => { const rad = (a - 90) * Math.PI / 180; return [CX + r * Math.cos(rad), CY + r * Math.sin(rad)]; };
+  (function drawTacho(){
+    const [x0,y0] = pt(A0, R), [x1,y1] = pt(A1, R);
+    document.getElementById("arc").setAttribute("d", `M${x0} ${y0} A${R} ${R} 0 1 1 ${x1} ${y1}`);
+    let s = "";
+    for (let i = 0; i <= 12; i++) {
+      const a = A0 + (A1 - A0) * i / 12;
+      const [ax,ay] = pt(a, R - 8), [bx,by] = pt(a, R - (i % 2 ? 14 : 20));
+      s += `<line x1="${ax}" y1="${ay}" x2="${bx}" y2="${by}" stroke="${i >= 10 ? '#d9a441' : '#f4f4f6'}" stroke-width="${i % 2 ? 2 : 3}"/>`;
+      if (i % 2 === 0) { const [tx,ty] = pt(a, R - 32); s += `<text class="label" x="${tx}" y="${ty + 4}" text-anchor="middle">${i}</text>`; }
+    }
+    document.getElementById("ticks").innerHTML = s;
+  })();
+  function updateTacho(){
+    const n = openedSorted().length;
+    const a = A0 + (A1 - A0) * n / 24;
+    document.getElementById("needle").style.transform = `rotate(${a}deg)`;
+    document.getElementById("tachoNum").textContent = n;
+  }
+
+  // ---------- Countdown ----------
+  function countdown(){
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const xmas = new Date(JAHR, 11, 24);
+    const days = Math.round((xmas - today) / 86400000);
+    const el = document.getElementById("countdown");
+    if (days > 1) el.innerHTML = `Noch <b>${days}</b> Tage bis Heiligabend`;
+    else if (days === 1) el.innerHTML = `Noch <b>1</b> Tag bis Heiligabend`;
+    else if (days === 0) el.innerHTML = `<b>Heiligabend</b>`;
+    else el.innerHTML = `<b>Frohe Weihnachten</b>`;
+
+    const ni = document.getElementById("nextInfo");
+    ni.textContent = "";
+    if (TEST) return;
+    if (now < unlockDate(1)) ni.innerHTML = `Start am <b>1. Dezember</b>`;
+    else {
+      const todayDay = now.getMonth() === 11 ? now.getDate() : 0;
+      if (todayDay >= 1 && todayDay <= 24 && !opened.has(todayDay)) ni.innerHTML = `Heute: <b>Station ${todayDay}</b>`;
+    }
+  }
+  countdown();
+
+  // ---------- Testleiste (nur in der Vorschau, wenn testleiste: true) ----------
+  if (CFG.testleiste) {
+    const bar = document.createElement("div");
+    bar.className = "testbar";
+    let opts = '<option value="heute">Heute (echtes Datum)</option><option value="alle">Alle Stationen offen</option>';
+    for (let d = 1; d <= 26; d++) opts += `<option value="${d}">So tun, als wäre der ${d}.12.</option>`;
+    bar.innerHTML = '<b>Testmodus</b><select aria-label="Testdatum">' + opts + '</select><button type="button">Fortschritt zurücksetzen</button><label class="skip"><input type="checkbox" id="skipGames"> Spiele überspringen</label>';
+    document.body.prepend(bar);
+    const sel = bar.querySelector("select");
+    sel.value = "7";
+    const apply = () => {
+      const v = sel.value;
+      TEST = v === "alle";
+      now = (v === "heute" || v === "alle") ? new Date() : new Date(JAHR, 11, +v, 12);
+      document.getElementById("testBanner").hidden = true;
+      countdown(); render();
+    };
+    sel.addEventListener("change", apply);
+    bar.querySelector("button").addEventListener("click", () => { opened = new Set(); save([]); render(); countdown(); });
+    apply();
+  }
+
+  render();
+})();
+</script>
+</body>
+</html>
