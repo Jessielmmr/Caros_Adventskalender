@@ -31,7 +31,7 @@
   .g-grid-6{grid-template-columns:repeat(6,1fr);width:min(100%,600px);gap:6px}
   .g-grid-6 .g-card{border-radius:9px;font-size:clamp(20px,5.4vw,34px)}
   .g-card{aspect-ratio:1;border:0;border-radius:12px;font-size:clamp(24px,6vw,40px);cursor:pointer;background:var(--carbon-2);box-shadow:inset 0 0 0 2px var(--line);color:transparent;transition:transform .25s,background .25s}
-  .g-card.up{background:var(--white);color:inherit;transform:rotateY(180deg)}
+  .g-card.up{background:var(--white);color:#0b0b0d;transform:rotateY(180deg)}
   .g-card.done{background:#2b2f37;color:inherit;box-shadow:inset 0 0 0 2px var(--red);transform:rotateY(180deg);cursor:default}
   .g-card span{display:inline-block;transform:rotateY(180deg)}
   .g-lights{display:flex;gap:12px;padding:16px 18px;border-radius:16px;background:#0e0f12;box-shadow:inset 0 0 0 1px var(--line)}
